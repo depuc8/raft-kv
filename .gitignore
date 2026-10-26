@@ -1,0 +1,11 @@
+.gradle/
+build/
+out/
+.idea/
+*.iml
+data/
+histories/
+checker/porcupine-checker
+checker/*.html
+bench/results/*.log
+*.class

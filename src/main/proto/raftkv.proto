@@ -1,0 +1,167 @@
+syntax = "proto3";
+
+package raftkv;
+
+option java_package = "raftkv.proto";
+option java_multiple_files = true;
+
+// ---------------------------------------------------------------------------
+// Key-value commands (the payload of a Raft log entry)
+// ---------------------------------------------------------------------------
+
+enum OpType {
+  OP_UNSPECIFIED = 0;
+  GET = 1;
+  PUT = 2;
+  DELETE = 3;
+  CAS = 4;    // compare-and-set
+  NOOP = 5;   // appended by a new leader; never sent by clients
+  SCAN = 6;   // range scan [key, end_key)
+}
+
+message Command {
+  OpType op = 1;
+  string key = 2;
+  string value = 3;
+  // CAS: expected current value; expect_absent means "key must not exist".
+  string expected = 4;
+  bool expect_absent = 5;
+  // SCAN: exclusive end key ("" = unbounded) and max results (0 = unlimited).
+  string end_key = 6;
+  int32 limit = 7;
+  // Exactly-once session: (client_id, seq). seq == 0 means "no session".
+  int64 client_id = 8;
+  int64 seq = 9;
+}
+
+message KeyValue {
+  string key = 1;
+  string value = 2;
+}
+
+message CommandResult {
+  bool ok = 1;           // CAS: swapped; DELETE: existed; GET: found
+  string value = 2;      // GET: current value; CAS/PUT/DELETE: previous value
+  bool found = 3;        // whether `value` is meaningful
+  repeated KeyValue entries = 4;  // SCAN
+}
+
+// ---------------------------------------------------------------------------
+// Client <-> server
+// ---------------------------------------------------------------------------
+
+enum Status {
+  STATUS_UNSPECIFIED = 0;
+  OK = 1;
+  NOT_LEADER = 2;   // see leader_hint
+  TIMEOUT = 3;      // server gave up waiting; outcome unknown
+  ERROR = 4;
+}
+
+message KvRequest {
+  Command command = 1;
+  // Reads: when true the server may use ReadIndex instead of the log.
+  bool allow_read_index = 2;
+}
+
+message KvResponse {
+  Status status = 1;
+  CommandResult result = 2;
+  int32 leader_hint = 3;  // -1 if unknown
+  string leader_address = 4;
+  string error = 5;
+}
+
+service KvService {
+  rpc Execute(KvRequest) returns (KvResponse);
+}
+
+// ---------------------------------------------------------------------------
+// Raft peer messages. Every message is one-way; replies are messages too, so
+// the same core runs over gRPC or over the simulated network.
+// ---------------------------------------------------------------------------
+
+message LogEntry {
+  int64 term = 1;
+  int64 index = 2;
+  bytes data = 3;   // serialized Command
+}
+
+message RequestVote {
+  int64 last_log_index = 1;
+  int64 last_log_term = 2;
+  bool pre_vote = 3;
+  bool leadership_transfer = 4;  // ignore leader stickiness
+}
+
+message RequestVoteReply {
+  bool vote_granted = 1;
+  bool pre_vote = 2;
+}
+
+message AppendEntries {
+  int64 prev_log_index = 1;
+  int64 prev_log_term = 2;
+  repeated LogEntry entries = 3;
+  int64 leader_commit = 4;
+  int64 read_round = 5;  // ReadIndex heartbeat round, echoed in reply
+}
+
+message AppendEntriesReply {
+  bool success = 1;
+  // On success: highest index known to match the leader.
+  int64 match_index = 2;
+  // Fast backup (follower's view on mismatch).
+  int64 conflict_term = 3;   // -1 if follower log too short
+  int64 conflict_index = 4;  // first index of conflict_term, or follower's lastIndex+1
+  int64 read_round = 5;
+}
+
+message InstallSnapshot {
+  int64 last_included_index = 1;
+  int64 last_included_term = 2;
+  bytes data = 3;
+}
+
+message InstallSnapshotReply {
+  int64 last_included_index = 1;
+}
+
+message TimeoutNow {}
+
+message RaftMessage {
+  int32 from = 1;
+  int32 to = 2;
+  int64 term = 3;
+  oneof body {
+    RequestVote request_vote = 10;
+    RequestVoteReply request_vote_reply = 11;
+    AppendEntries append_entries = 12;
+    AppendEntriesReply append_entries_reply = 13;
+    InstallSnapshot install_snapshot = 14;
+    InstallSnapshotReply install_snapshot_reply = 15;
+    TimeoutNow timeout_now = 16;
+  }
+}
+
+message Empty {}
+
+service RaftTransportService {
+  rpc Send(RaftMessage) returns (Empty);
+}
+
+// ---------------------------------------------------------------------------
+// On-disk formats
+// ---------------------------------------------------------------------------
+
+message KvSnapshot {
+  repeated KeyValue data = 1;
+  repeated Session sessions = 2;
+}
+
+message Session {
+  int64 client_id = 1;
+  int64 last_seq = 2;
+  CommandResult last_result = 3;
+  int64 last_active_index = 4;
+}
