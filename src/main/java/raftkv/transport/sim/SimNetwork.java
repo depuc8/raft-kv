@@ -26,6 +26,7 @@ public final class SimNetwork {
     private final Map<Integer, SimScheduler.Actor> actors = new HashMap<>();
     private final Map<Integer, Integer> partitionOf = new HashMap<>();
     private final Map<Long, Boolean> blockedLinks = new HashMap<>();
+    private final Map<Integer, Consumer<Object>> otherHandlers = new HashMap<>();
 
     private double dropRate;
     private long minDelay = 1;
@@ -83,6 +84,11 @@ public final class SimNetwork {
     public void register(int address, SimScheduler.Actor actor, Consumer<Object> receiver) {
         receivers.put(address, receiver);
         actors.put(address, actor);
+    }
+
+    /** Handler for non-Raft payloads (client requests) arriving at a node's transport address. */
+    public void onOther(int address, Consumer<Object> handler) {
+        otherHandlers.put(address, handler);
     }
 
     /** Split nodes into groups; addresses not listed stay in group 0. Clients included. */
@@ -171,7 +177,16 @@ public final class SimNetwork {
         return new Transport() {
             @Override
             public void start(Consumer<RaftMessage> receiver) {
-                register(id, actor, o -> receiver.accept((RaftMessage) o));
+                register(id, actor, o -> {
+                    if (o instanceof RaftMessage m) {
+                        receiver.accept(m);
+                    } else {
+                        Consumer<Object> h = otherHandlers.get(id);
+                        if (h != null) {
+                            h.accept(o);
+                        }
+                    }
+                });
             }
 
             @Override

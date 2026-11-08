@@ -53,7 +53,7 @@ public final class KvStateMachine implements StateMachine {
 
     public CommandResult apply(long index, Command cmd) {
         lastAppliedIndex = Math.max(lastAppliedIndex, index);
-        if (cmd.getOp() == OpType.NOOP) {
+        if (cmd.getOp() == OpType.NOOP || cmd.getOp() == OpType.OP_UNSPECIFIED) {
             sessions.expire(index);
             return CommandResult.getDefaultInstance();
         }
