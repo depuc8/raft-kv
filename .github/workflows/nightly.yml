@@ -1,0 +1,42 @@
+name: nightly-fuzz
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: number of randomized seeds
+        default: "500"
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache-dependency-path: checker/go.sum
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build checker
+        working-directory: checker
+        run: go build -o porcupine-checker .
+      - name: Randomized fault runs (fresh seeds each night)
+        run: |
+          START=$(( $(date +%s) / 86400 * 1000 ))
+          ./gradlew fuzz -Pseeds=${{ github.event.inputs.seeds || '500' }} -Pstart=$START
+      - name: Long-running test suite
+        run: ./gradlew test -PfuzzTests
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: failing-seeds
+          path: |
+            build/fuzz
+            build/fuzz-test

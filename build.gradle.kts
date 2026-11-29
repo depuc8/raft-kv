@@ -65,8 +65,8 @@ tasks.withType<JavaCompile> {
 
 tasks.test {
     useJUnitPlatform {
-        // Long randomized runs are opt-in: ./gradlew test -Pfuzz
-        if (!project.hasProperty("fuzz")) {
+        // Long randomized runs are opt-in: ./gradlew test -PfuzzTests
+        if (!project.hasProperty("fuzzTests")) {
             excludeTags("fuzz")
         }
     }
@@ -86,4 +86,20 @@ tasks.test {
 tasks.shadowJar {
     archiveClassifier.set("all")
     mergeServiceFiles()
+}
+
+// Randomized fault-injection runs checked with Porcupine:
+//   ./gradlew fuzz -Pseeds=1000 [-Pstart=1] [-Pbug=staleLocalReads] [-PstopOnFirst]
+tasks.register<JavaExec>("fuzz") {
+    group = "verification"
+    description = "Run randomized fault-injection seeds and check linearizability"
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("raftkv.harness.FuzzMain")
+    workingDir = projectDir
+    maxHeapSize = "4g"
+    val a = mutableListOf("--seeds", (project.findProperty("seeds") ?: "100").toString(),
+        "--start", (project.findProperty("start") ?: "1").toString())
+    project.findProperty("bug")?.let { a += listOf("--bug", it.toString(), "--out", "build/fuzz-$it") }
+    if (project.hasProperty("stopOnFirst")) a += "--stop-on-first"
+    args = a
 }

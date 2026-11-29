@@ -91,7 +91,7 @@ public final class SimNetwork {
         otherHandlers.put(address, handler);
     }
 
-    /** Split nodes into groups; addresses not listed stay in group 0. Clients included. */
+    /** Split addresses into groups that cannot talk to each other; unlisted addresses reach every group. */
     public void partition(int[]... groups) {
         partitionOf.clear();
         for (int g = 0; g < groups.length; g++) {
@@ -120,7 +120,8 @@ public final class SimNetwork {
         if (blockedLinks.containsKey(((long) from << 32) | (to & 0xffffffffL))) {
             return false;
         }
-        return partitionOf.getOrDefault(from, 0).equals(partitionOf.getOrDefault(to, 0));
+        Integer a = partitionOf.get(from), b = partitionOf.get(to);
+        return a == null || b == null || a.equals(b); // unlisted addresses (clients) reach everyone
     }
 
     // ---- sending --------------------------------------------------------

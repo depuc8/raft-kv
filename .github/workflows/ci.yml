@@ -13,11 +13,20 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache-dependency-path: checker/go.sum
       - uses: gradle/actions/setup-gradle@v4
-      - name: Unit and simulation tests
+      - name: Checker unit tests
+        working-directory: checker
+        run: go vet ./... && go test ./... && go build -o porcupine-checker .
+      - name: Unit, simulation and linearizability smoke tests
         run: ./gradlew test
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: test-reports
-          path: build/reports/tests
+          path: |
+            build/reports/tests
+            build/fuzz-test
