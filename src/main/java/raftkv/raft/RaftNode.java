@@ -509,11 +509,13 @@ public final class RaftNode {
             PendingProposal p = proposalQueue.poll();
             appendAsLeader(p.data, p.cb);
         }
+        // Replicate before our own fsync so the followers' disk writes overlap ours (thesis §10.2.1).
+        // We count ourselves toward a majority only up to syncedIndex, i.e. after the fsync.
+        broadcastAppend();
         if (dirty) {
             syncLog();
             advanceCommit();
         }
-        broadcastAppend();
     }
 
     private void broadcastAppend() {
@@ -530,7 +532,7 @@ public final class RaftNode {
             return;
         }
         long prev = next - 1;
-        long last = Math.min(log.lastIndex(), syncedIndex);
+        long last = log.lastIndex();
         List<LogEntry> entries = next <= last
                 ? log.entries(next, last, cfg.maxEntriesPerAppend, cfg.maxBytesPerAppend)
                 : List.of();
@@ -582,7 +584,7 @@ public final class RaftNode {
             if (transferTarget == p) {
                 maybeSendTimeoutNow();
             }
-            if (nextIndex.get(p) <= Math.min(log.lastIndex(), syncedIndex)) {
+            if (nextIndex.get(p) <= log.lastIndex()) {
                 sendAppend(p); // more to send
             }
             return;
