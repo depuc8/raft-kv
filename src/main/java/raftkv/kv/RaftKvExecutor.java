@@ -27,6 +27,8 @@ public final class RaftKvExecutor implements CommandExecutor, Applier.Listener, 
 
     private record Pending(long term, CompletableFuture<KvResponse> future) {}
 
+    private record InFlight(long seq, CompletableFuture<KvResponse> future) {}
+
     private final RaftNode raft;
     private final Applier applier;
     private final KvStateMachine sm;
@@ -35,6 +37,8 @@ public final class RaftKvExecutor implements CommandExecutor, Applier.Listener, 
     private final boolean readIndexEnabled;
     private final boolean staleLocalReads;
     private final Map<Long, Pending> pending = new ConcurrentHashMap<>();
+    /** Latest proposed (and not yet answered) command per client session. */
+    private final Map<Long, InFlight> inFlight = new ConcurrentHashMap<>();
 
     public RaftKvExecutor(RaftNode raft, Applier applier, KvStateMachine sm, EventLoop timerLoop,
                           long timeoutMs, boolean readIndexEnabled) {
@@ -72,6 +76,19 @@ public final class RaftKvExecutor implements CommandExecutor, Applier.Listener, 
                 }
             });
             return f;
+        }
+        if (cmd.getClientId() != 0 && cmd.getSeq() > 0) {
+            // A retry of a command we are still replicating joins the original instead of
+            // appending another copy: without this, client timeouts under overload turn into
+            // a retry storm that fills the log with duplicates (they would be deduped on apply,
+            // but each still costs a log entry and an fsync).
+            InFlight mine = new InFlight(cmd.getSeq(), f);
+            InFlight prev = inFlight.merge(cmd.getClientId(), mine,
+                    (old, nu) -> old.seq == nu.seq && !old.future.isDone() ? old : nu);
+            if (prev != mine) {
+                return prev.future;
+            }
+            f.whenComplete((r, e) -> inFlight.remove(cmd.getClientId(), mine));
         }
         raft.propose(cmd.toByteString(), p -> {
             if (!p.accepted()) {
