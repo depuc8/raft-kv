@@ -103,3 +103,34 @@ tasks.register<JavaExec>("fuzz") {
     if (project.hasProperty("stopOnFirst")) a += "--stop-on-first"
     args = a
 }
+
+// Benchmarks on the real gRPC transport, one process per node:
+//   ./gradlew bench -Pexperiments=cluster,fsync,batching,reads,load,failover,sim-failover
+tasks.register<JavaExec>("bench") {
+    group = "benchmark"
+    description = "Run throughput/latency/failover benchmarks and write bench/results/*.csv"
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("raftkv.bench.BenchMain")
+    workingDir = projectDir
+    maxHeapSize = "2g"
+    args = listOfNotNull(project.findProperty("experiments")?.toString(), project.findProperty("seconds")?.toString())
+}
+
+// One-command local 3-node cluster: ./gradlew cluster   (Ctrl-C to stop)
+tasks.register<JavaExec>("cluster") {
+    group = "application"
+    description = "Run a 3-node cluster on localhost:7000-7002"
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("raftkv.server.LocalClusterMain")
+    workingDir = projectDir
+    standardInput = System.`in`
+}
+
+// Command-line client: ./gradlew kv --args="put k v"
+tasks.register<JavaExec>("kv") {
+    group = "application"
+    description = "Command-line client against localhost:7000-7002"
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("raftkv.client.KvCli")
+    workingDir = projectDir
+}

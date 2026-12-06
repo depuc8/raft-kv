@@ -9,3 +9,4 @@ checker/porcupine-checker
 checker/*.html
 bench/results/*.log
 *.class
+bench/results/profile/
