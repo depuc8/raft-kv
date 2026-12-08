@@ -1,0 +1,6 @@
+build
+.gradle
+data
+checker
+bench/results
+*.log

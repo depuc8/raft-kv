@@ -1,0 +1,47 @@
+# 5-node cluster: docker compose up --build   (client ports 7000-7004 on the host)
+# Real network faults: scripts/docker-faults.sh
+
+x-node: &node
+  build: .
+  image: raft-kv:latest
+  cap_add: [NET_ADMIN]
+  restart: "no"
+
+services:
+  n0:
+    <<: *node
+    hostname: n0
+    command: ["--id", "0", "--members", "n0:7000,n1:7000,n2:7000,n3:7000,n4:7000", "--data", "/data"]
+    ports: ["7000:7000"]
+    volumes: ["n0-data:/data"]
+  n1:
+    <<: *node
+    hostname: n1
+    command: ["--id", "1", "--members", "n0:7000,n1:7000,n2:7000,n3:7000,n4:7000", "--data", "/data"]
+    ports: ["7001:7000"]
+    volumes: ["n1-data:/data"]
+  n2:
+    <<: *node
+    hostname: n2
+    command: ["--id", "2", "--members", "n0:7000,n1:7000,n2:7000,n3:7000,n4:7000", "--data", "/data"]
+    ports: ["7002:7000"]
+    volumes: ["n2-data:/data"]
+  n3:
+    <<: *node
+    hostname: n3
+    command: ["--id", "3", "--members", "n0:7000,n1:7000,n2:7000,n3:7000,n4:7000", "--data", "/data"]
+    ports: ["7003:7000"]
+    volumes: ["n3-data:/data"]
+  n4:
+    <<: *node
+    hostname: n4
+    command: ["--id", "4", "--members", "n0:7000,n1:7000,n2:7000,n3:7000,n4:7000", "--data", "/data"]
+    ports: ["7004:7000"]
+    volumes: ["n4-data:/data"]
+
+volumes:
+  n0-data:
+  n1-data:
+  n2-data:
+  n3-data:
+  n4-data:
