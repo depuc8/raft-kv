@@ -1,0 +1,29 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='640' height='340' viewBox='0 0 640 340' font-family='-apple-system,Segoe UI,Helvetica,Arial,sans-serif'>
+<rect width='640' height='340' fill='#ffffff'/>
+<text x='64' y='22' font-size='15' font-weight='600' fill='#191919'>fsync on vs off: median latency</text>
+<text x='64' y='40' font-size='12' fill='#666666'>3 nodes, writes, batch 64</text>
+<line x1='64' x2='620' y1='292.0' y2='292.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='56' y='296.0' font-size='11' fill='#666666' text-anchor='end'>0</text>
+<line x1='64' x2='620' y1='233.0' y2='233.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='56' y='237.0' font-size='11' fill='#666666' text-anchor='end'>6.2</text>
+<line x1='64' x2='620' y1='174.0' y2='174.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='56' y='178.0' font-size='11' fill='#666666' text-anchor='end'>12</text>
+<line x1='64' x2='620' y1='115.0' y2='115.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='56' y='119.0' font-size='11' fill='#666666' text-anchor='end'>19</text>
+<line x1='64' x2='620' y1='56.0' y2='56.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='56' y='60.0' font-size='11' fill='#666666' text-anchor='end'>25</text>
+<text transform='translate(14,174.0) rotate(-90)' font-size='11' fill='#666666' text-anchor='middle'>p50 ms</text>
+<rect x='533' y='14' width='10' height='10' rx='2' fill='#f47230'/><text x='548' y='23' font-size='12' fill='#191919'>fsync off</text>
+<rect x='453' y='14' width='10' height='10' rx='2' fill='#257de0'/><text x='468' y='23' font-size='12' fill='#191919'>fsync on</text>
+<path d='M154.0,292.0 V216.4 Q154.0,212.4 158.0,212.4 H198.0 Q202.0,212.4 202.0,216.4 V292.0 Z' fill='#257de0'><title>fsync on, 1 client: 8.4</title></path>
+<text x='178.0' y='207.4' font-size='11' fill='#191919' text-anchor='middle'>8.4</text>
+<path d='M204.0,292.0 V289.3 Q204.0,286.7 206.7,286.7 H249.3 Q252.0,286.7 252.0,289.3 V292.0 Z' fill='#f47230'><title>fsync off, 1 client: 0.6</title></path>
+<text x='228.0' y='281.7' font-size='11' fill='#191919' text-anchor='middle'>0.6</text>
+<text x='203.0' y='312' font-size='12' fill='#666666' text-anchor='middle'>1 client</text>
+<path d='M432.0,292.0 V84.9 Q432.0,80.9 436.0,80.9 H476.0 Q480.0,80.9 480.0,84.9 V292.0 Z' fill='#257de0'><title>fsync on, 32 clients: 22</title></path>
+<text x='456.0' y='75.9' font-size='11' fill='#191919' text-anchor='middle'>22</text>
+<path d='M482.0,292.0 V277.6 Q482.0,273.6 486.0,273.6 H526.0 Q530.0,273.6 530.0,277.6 V292.0 Z' fill='#f47230'><title>fsync off, 32 clients: 1.9</title></path>
+<text x='506.0' y='268.6' font-size='11' fill='#191919' text-anchor='middle'>1.9</text>
+<text x='481.0' y='312' font-size='12' fill='#666666' text-anchor='middle'>32 clients</text>
+<line x1='64' x2='620' y1='292' y2='292' stroke='#666666' stroke-width='1'/>
+</svg>

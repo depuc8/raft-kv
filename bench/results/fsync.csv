@@ -1,0 +1,5 @@
+variant,clients,throughput,p50_ms,p99_ms,p999_ms,max_ms,errors
+fsync on,1,111,8.431,14.319,17.407,17.4,0
+fsync off,1,1570,0.565,1.541,3.303,4.7,0
+fsync on,32,1401,22.367,34.655,35.423,36.0,0
+fsync off,32,11439,1.947,13.943,21.663,29.6,0

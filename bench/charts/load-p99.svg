@@ -1,0 +1,38 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='640' height='340' viewBox='0 0 640 340' font-family='-apple-system,Segoe UI,Helvetica,Arial,sans-serif'>
+<rect width='640' height='340' fill='#ffffff'/>
+<text x='64' y='22' font-size='15' font-weight='600' fill='#191919'>p99 latency vs concurrent clients</text>
+<text x='64' y='40' font-size='12' fill='#666666'>3 nodes, writes, fsync on, batch 64</text>
+<line x1='64' x2='620' y1='292.0' y2='292.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='56' y='296.0' font-size='11' fill='#666666' text-anchor='end'>0</text>
+<line x1='64' x2='620' y1='233.0' y2='233.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='56' y='237.0' font-size='11' fill='#666666' text-anchor='end'>25</text>
+<line x1='64' x2='620' y1='174.0' y2='174.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='56' y='178.0' font-size='11' fill='#666666' text-anchor='end'>50</text>
+<line x1='64' x2='620' y1='115.0' y2='115.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='56' y='119.0' font-size='11' fill='#666666' text-anchor='end'>75</text>
+<line x1='64' x2='620' y1='56.0' y2='56.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='56' y='60.0' font-size='11' fill='#666666' text-anchor='end'>100</text>
+<text transform='translate(14,174.0) rotate(-90)' font-size='11' fill='#666666' text-anchor='middle'>p99 ms</text>
+<polyline points='69.0,259.6 137.2,243.6 205.5,191.1 273.8,196.3 342.0,211.4 410.2,225.5 478.5,214.0 546.8,204.9 615.0,91.0' fill='none' stroke='#257de0' stroke-width='2' stroke-linejoin='round'/>
+<circle cx='69.0' cy='259.6' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>1 clients: 14</title></circle>
+<text x='69.0' y='310' font-size='11' fill='#666666' text-anchor='middle'>1</text>
+<circle cx='137.2' cy='243.6' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>2 clients: 21</title></circle>
+<text x='137.2' y='310' font-size='11' fill='#666666' text-anchor='middle'>2</text>
+<circle cx='205.5' cy='191.1' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>4 clients: 43</title></circle>
+<text x='205.5' y='310' font-size='11' fill='#666666' text-anchor='middle'>4</text>
+<circle cx='273.8' cy='196.3' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>8 clients: 41</title></circle>
+<text x='273.8' y='310' font-size='11' fill='#666666' text-anchor='middle'>8</text>
+<circle cx='342.0' cy='211.4' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>16 clients: 34</title></circle>
+<text x='342.0' y='310' font-size='11' fill='#666666' text-anchor='middle'>16</text>
+<circle cx='410.2' cy='225.5' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>32 clients: 28</title></circle>
+<text x='410.2' y='310' font-size='11' fill='#666666' text-anchor='middle'>32</text>
+<circle cx='478.5' cy='214.0' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>64 clients: 33</title></circle>
+<text x='478.5' y='310' font-size='11' fill='#666666' text-anchor='middle'>64</text>
+<circle cx='546.8' cy='204.9' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>128 clients: 37</title></circle>
+<text x='546.8' y='310' font-size='11' fill='#666666' text-anchor='middle'>128</text>
+<circle cx='615.0' cy='91.0' r='4' fill='#257de0' stroke='#ffffff' stroke-width='2'><title>256 clients: 85</title></circle>
+<text x='615.0' y='310' font-size='11' fill='#666666' text-anchor='middle'>256</text>
+<text x='615.0' y='82.0' font-size='11' fill='#191919' text-anchor='middle'>85</text>
+<text x='337.0' y='332' font-size='11' fill='#666666' text-anchor='middle'>concurrent clients (one request in flight each)</text>
+<line x1='64' x2='620' y1='292' y2='292' stroke='#666666' stroke-width='1'/>
+</svg>

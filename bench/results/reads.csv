@@ -1,0 +1,5 @@
+variant,clients,throughput,p50_ms,p99_ms,p999_ms,max_ms,errors
+reads via log,1,118,8.383,11.815,13.871,13.9,0
+ReadIndex,1,1259,0.714,1.686,3.279,5.3,0
+reads via log,32,1318,23.103,42.271,53.151,54.1,0
+ReadIndex,32,7663,3.769,10.079,13.903,25.1,0
