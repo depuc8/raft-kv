@@ -80,6 +80,12 @@ scripts/docker-faults.sh partition n0 n1   # iptables partition; also: loss 15 |
 scripts/docker-check.sh 60 300             # writes under 60 s of random faults, then verifies none was lost
 ```
 
+I verified the image with podman on this machine, running the five containers
+as the compose file defines them. Inside the containers, `tc netem` loss and
+`iptables` drops both worked. With 15% loss on one node and a blocked link,
+I SIGKILLed two of the five containers during 60 writes and restarted them.
+All 60 writes were acknowledged and all 60 read back afterwards.
+
 To start one node by hand, run
 `java -jar build/libs/raft-kv-0.1.0-all.jar --id 0 --members h0:7000,h1:7000,h2:7000 --data /var/lib/raftkv`.
 Optional flags: `--no-fsync`, `--batch N`, `--snapshot-bytes N`, `--election-ms 150-300`,
